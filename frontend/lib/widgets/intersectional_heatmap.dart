@@ -5,10 +5,7 @@ import '../models/audit_results.dart';
 import '../utils/theme.dart';
 
 class IntersectionalHeatmap extends StatelessWidget {
-  const IntersectionalHeatmap({
-    super.key,
-    required this.cells,
-  });
+  const IntersectionalHeatmap({super.key, required this.cells});
 
   final List<IntersectionalCell> cells;
 

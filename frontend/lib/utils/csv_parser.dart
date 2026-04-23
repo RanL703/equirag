@@ -38,10 +38,9 @@ ParsedCsvFile parseCsvBytes({
   required String fileName,
   required List<int> bytes,
 }) {
-  final source = utf8.decode(bytes, allowMalformed: true).replaceFirst(
-        '\ufeff',
-        '',
-      );
+  final source = utf8
+      .decode(bytes, allowMalformed: true)
+      .replaceFirst('\ufeff', '');
   final table = const CsvDecoder(
     dynamicTyping: false,
     skipEmptyLines: true,
@@ -91,8 +90,14 @@ ParsedCsvFile parseCsvBytes({
 CsvColumnType _inferType(List<String> uniqueValues) {
   if (uniqueValues.isNotEmpty &&
       uniqueValues.every(
-        (value) => const ['true', 'false', '0', '1', 'yes', 'no']
-            .contains(value.toLowerCase()),
+        (value) => const [
+          'true',
+          'false',
+          '0',
+          '1',
+          'yes',
+          'no',
+        ].contains(value.toLowerCase()),
       )) {
     return CsvColumnType.booleanType;
   }

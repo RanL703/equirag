@@ -1,6 +1,14 @@
 enum SourceType { csv, api }
 
-enum AuditStatus { queued, parsing, generating, analyzing, reporting, complete, error }
+enum AuditStatus {
+  queued,
+  parsing,
+  generating,
+  analyzing,
+  reporting,
+  complete,
+  error,
+}
 
 enum RegulatoryContext { none, euAiAct, eeoc, rbiFairLending, custom }
 
@@ -51,6 +59,54 @@ class AuditJob {
   final int progressCounterfactuals;
   final String? errorMessage;
 
+  factory AuditJob.fromJson(Map<String, dynamic> json) {
+    return AuditJob(
+      id: (json['audit_id'] ?? json['id'] ?? '') as String,
+      userId: (json['user_id'] ?? json['userId'] ?? 'demo-user') as String,
+      createdAt: _parseDate(json['created_at'] ?? json['createdAt']),
+      updatedAt: _parseDate(
+        json['updated_at'] ??
+            json['updatedAt'] ??
+            json['created_at'] ??
+            json['createdAt'],
+      ),
+      name: (json['name'] ?? 'Untitled audit') as String,
+      sourceType: _sourceTypeFromString(
+        (json['source_type'] ?? json['sourceType'] ?? 'csv') as String,
+      ),
+      csvStoragePath: json['csv_storage_path'] as String?,
+      apiEndpoint: json['api_endpoint'] as String?,
+      apiHeaders: Map<String, String>.from(
+        json['api_headers'] ?? const <String, String>{},
+      ),
+      protectedAttributes:
+          (json['protected_attributes'] as List<dynamic>? ?? const <dynamic>[])
+              .map((value) => value as String)
+              .toList(),
+      outcomeColumn: json['outcome_column'] as String?,
+      positiveOutcomeValue: json['positive_outcome_value'] as String?,
+      featureColumns:
+          (json['feature_columns'] as List<dynamic>? ?? const <dynamic>[])
+              .map((value) => value as String)
+              .toList(),
+      counterfactualCount:
+          (json['counterfactual_count'] ?? json['dataset_rows'] ?? 500) as int,
+      intersectionalEnabled: (json['intersectional_enabled'] ?? true) as bool,
+      regulatoryContext: _regulatoryContextFromString(
+        (json['regulatory_context'] ?? 'none') as String,
+      ),
+      status: _auditStatusFromString(
+        (json['status'] ?? AuditStatus.queued.name) as String,
+      ),
+      progressCounterfactuals:
+          (json['progress_counterfactuals'] ??
+                  json['progressCounterfactuals'] ??
+                  0)
+              as int,
+      errorMessage: json['error_message'] as String?,
+    );
+  }
+
   AuditJob copyWith({
     String? id,
     String? userId,
@@ -96,4 +152,63 @@ class AuditJob {
       errorMessage: errorMessage ?? this.errorMessage,
     );
   }
+
+  Map<String, dynamic> toStartAuditJson({
+    required List<Map<String, String>> rows,
+  }) {
+    return <String, dynamic>{
+      'name': name,
+      'source_type': sourceType.name,
+      'csv_storage_path': csvStoragePath,
+      'protected_attributes': protectedAttributes,
+      'outcome_column': outcomeColumn,
+      'positive_outcome_value': positiveOutcomeValue,
+      'feature_columns': featureColumns,
+      'counterfactual_count': counterfactualCount,
+      'intersectional_enabled': intersectionalEnabled,
+      'regulatory_context': _regulatoryContextToApi(regulatoryContext),
+      'rows': rows,
+    };
+  }
+}
+
+DateTime _parseDate(Object? value) {
+  if (value is String) {
+    return DateTime.tryParse(value)?.toLocal() ?? DateTime.now();
+  }
+  return DateTime.now();
+}
+
+SourceType _sourceTypeFromString(String value) {
+  return SourceType.values.firstWhere(
+    (item) => item.name == value,
+    orElse: () => SourceType.csv,
+  );
+}
+
+AuditStatus _auditStatusFromString(String value) {
+  return AuditStatus.values.firstWhere(
+    (item) => item.name == value,
+    orElse: () => AuditStatus.queued,
+  );
+}
+
+RegulatoryContext _regulatoryContextFromString(String value) {
+  return switch (value) {
+    'eu_ai_act' => RegulatoryContext.euAiAct,
+    'eeoc' => RegulatoryContext.eeoc,
+    'rbi_fair_lending' => RegulatoryContext.rbiFairLending,
+    'custom' => RegulatoryContext.custom,
+    _ => RegulatoryContext.none,
+  };
+}
+
+String _regulatoryContextToApi(RegulatoryContext value) {
+  return switch (value) {
+    RegulatoryContext.none => 'none',
+    RegulatoryContext.euAiAct => 'eu_ai_act',
+    RegulatoryContext.eeoc => 'eeoc',
+    RegulatoryContext.rbiFairLending => 'rbi_fair_lending',
+    RegulatoryContext.custom => 'custom',
+  };
 }

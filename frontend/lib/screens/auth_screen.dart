@@ -42,7 +42,9 @@ class AuthScreen extends StatelessWidget {
                             color: Colors.white.withValues(alpha: 0.75),
                             borderRadius: BorderRadius.circular(999),
                           ),
-                          child: const Text('SDG 10 • Bias auditing for real decisions'),
+                          child: const Text(
+                            'SDG 10 • Bias auditing for real decisions',
+                          ),
                         ),
                         const SizedBox(height: 24),
                         Text(
@@ -110,10 +112,7 @@ class AuthScreen extends StatelessWidget {
 }
 
 class _MetricCallout extends StatelessWidget {
-  const _MetricCallout({
-    required this.title,
-    required this.body,
-  });
+  const _MetricCallout({required this.title, required this.body});
 
   final String title;
   final String body;

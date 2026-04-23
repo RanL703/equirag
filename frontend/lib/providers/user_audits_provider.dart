@@ -1,33 +1,42 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/audit_job.dart';
+import '../services/api_service.dart';
 
-class UserAuditsNotifier extends StateNotifier<List<AuditJob>> {
-  UserAuditsNotifier()
-      : super(
-          <AuditJob>[
-            AuditJob(
-              id: 'historic-demo',
-              userId: 'demo-user',
-              createdAt: DateTime.now().subtract(const Duration(days: 6)),
-              updatedAt: DateTime.now().subtract(const Duration(days: 6)),
-              name: 'Loan fairness baseline',
-              sourceType: SourceType.csv,
-              protectedAttributes: const <String>['gender', 'region'],
-              counterfactualCount: 500,
-              status: AuditStatus.complete,
-            ),
-          ],
-        );
+class UserAuditsNotifier extends StateNotifier<AsyncValue<List<AuditJob>>> {
+  UserAuditsNotifier(this._ref) : super(const AsyncValue.loading()) {
+    load();
+  }
+
+  final Ref _ref;
+
+  Future<void> load() async {
+    try {
+      final audits = await _ref.read(apiServiceProvider).listAudits();
+      state = AsyncValue.data(audits);
+    } catch (error, stackTrace) {
+      state = AsyncValue.error(error, stackTrace);
+    }
+  }
 
   void upsert(AuditJob audit) {
-    final others = state.where((existing) => existing.id != audit.id).toList();
-    state = <AuditJob>[audit, ...others]
-      ..sort((left, right) => right.updatedAt.compareTo(left.updatedAt));
+    final current = state.valueOrNull ?? const <AuditJob>[];
+    final next = <AuditJob>[
+      audit,
+      ...current.where((existing) => existing.id != audit.id),
+    ]..sort((left, right) => right.updatedAt.compareTo(left.updatedAt));
+    state = AsyncValue.data(next);
+  }
+
+  void remove(String auditId) {
+    final current = state.valueOrNull ?? const <AuditJob>[];
+    state = AsyncValue.data(
+      current.where((audit) => audit.id != auditId).toList(),
+    );
   }
 }
 
 final userAuditsProvider =
-    StateNotifierProvider<UserAuditsNotifier, List<AuditJob>>(
-  (ref) => UserAuditsNotifier(),
-);
+    StateNotifierProvider<UserAuditsNotifier, AsyncValue<List<AuditJob>>>(
+      (ref) => UserAuditsNotifier(ref),
+    );

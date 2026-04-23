@@ -3,11 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/audit_job.dart';
 
 class AuditHistoryRow extends StatelessWidget {
-  const AuditHistoryRow({
-    super.key,
-    required this.audit,
-    required this.onTap,
-  });
+  const AuditHistoryRow({super.key, required this.audit, required this.onTap});
 
   final AuditJob audit;
   final VoidCallback onTap;

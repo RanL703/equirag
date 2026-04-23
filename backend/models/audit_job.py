@@ -42,6 +42,7 @@ class StartAuditRequest(BaseModel):
     counterfactual_count: int = 500
     intersectional_enabled: bool = True
     regulatory_context: RegulatoryContext = RegulatoryContext.none
+    rows: list[dict[str, str]] = Field(default_factory=list)
 
 
 class StartAuditResponse(BaseModel):
@@ -56,6 +57,22 @@ class AuditStatusResponse(BaseModel):
     progress_counterfactuals: int
     total_counterfactuals: int
     current_step: str
+    error_message: str | None = None
+
+
+class AuditListItem(BaseModel):
+    audit_id: str
+    name: str
+    created_at: datetime
+    status: AuditStatus
+    overall_severity: str | None = None
+    dataset_rows: int
+
+
+class AuditListResponse(BaseModel):
+    audits: list[AuditListItem]
+    total: int
+    page: int
 
 
 class AuditJob(BaseModel):
@@ -80,3 +97,4 @@ class AuditJob(BaseModel):
     error_message: str | None = None
     results: AuditResults | None = None
     remediation_simulations: list[RemediationSimulation] = Field(default_factory=list)
+    rows: list[dict[str, str]] = Field(default_factory=list)

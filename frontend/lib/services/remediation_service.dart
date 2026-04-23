@@ -21,8 +21,10 @@ class RemediationService {
         final subgroupKey = '${metric.attribute}=$group';
         final threshold = thresholds[subgroupKey] ?? 0.5;
         final originalRate = metric.positiveRatePerGroup[group] ?? 0;
-        final adjustedRate =
-            (originalRate + (0.5 - threshold) * 0.22).clamp(0.02, 0.98);
+        final adjustedRate = (originalRate + (0.5 - threshold) * 0.22).clamp(
+          0.02,
+          0.98,
+        );
         positiveRatePerGroup[group] = adjustedRate;
       }
 

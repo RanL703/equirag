@@ -14,9 +14,7 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final audits = ref.watch(userAuditsProvider);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('EquiRAG'),
-      ),
+      appBar: AppBar(title: const Text('EquiRAG')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Center(
@@ -36,7 +34,9 @@ class HomeScreen extends ConsumerWidget {
                             children: <Widget>[
                               Text(
                                 'Bias audits with visible progress and visible tradeoffs.',
-                                style: Theme.of(context).textTheme.displayMedium,
+                                style: Theme.of(
+                                  context,
+                                ).textTheme.displayMedium,
                               ),
                               const SizedBox(height: 14),
                               Text(
@@ -64,13 +64,27 @@ class HomeScreen extends ConsumerWidget {
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
                 const SizedBox(height: 12),
-                ...audits.map(
-                  (audit) => Padding(
-                    padding: const EdgeInsets.only(bottom: 14),
-                    child: AuditHistoryRow(
-                      audit: audit,
-                      onTap: () => context.go('/report/${audit.id}'),
-                    ),
+                audits.when(
+                  data: (items) => Column(
+                    children: items
+                        .map(
+                          (audit) => Padding(
+                            padding: const EdgeInsets.only(bottom: 14),
+                            child: AuditHistoryRow(
+                              audit: audit,
+                              onTap: () => context.go('/report/${audit.id}'),
+                            ),
+                          ),
+                        )
+                        .toList(),
+                  ),
+                  loading: () => const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 24),
+                    child: CircularProgressIndicator(),
+                  ),
+                  error: (error, _) => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Text('Unable to load audit history: $error'),
                   ),
                 ),
               ],

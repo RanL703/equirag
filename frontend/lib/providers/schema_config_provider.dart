@@ -59,8 +59,9 @@ class SchemaConfigState {
       .toList();
 
   ColumnSchema? get outcomeColumn {
-    final matches =
-        columns.where((column) => column.role == ColumnRole.outcome).toList();
+    final matches = columns
+        .where((column) => column.role == ColumnRole.outcome)
+        .toList();
     return matches.isEmpty ? null : matches.first;
   }
 
@@ -106,16 +107,17 @@ class SchemaConfigNotifier extends StateNotifier<SchemaConfigState> {
   void setParsedCsv(ParsedCsvFile parsedFile) {
     final columns = parsedFile.columns.map((column) {
       final lowerName = column.name.toLowerCase();
-      final defaultRole = lowerName.contains('decision') || lowerName.contains('outcome')
+      final defaultRole =
+          lowerName.contains('decision') || lowerName.contains('outcome')
           ? ColumnRole.outcome
           : lowerName.contains('gender') ||
-                  lowerName.contains('region') ||
-                  lowerName.contains('caste') ||
-                  lowerName.contains('age')
-              ? ColumnRole.protectedAttribute
-              : lowerName.contains('id') || lowerName.contains('name')
-                  ? ColumnRole.ignore
-                  : ColumnRole.feature;
+                lowerName.contains('region') ||
+                lowerName.contains('caste') ||
+                lowerName.contains('age')
+          ? ColumnRole.protectedAttribute
+          : lowerName.contains('id') || lowerName.contains('name')
+          ? ColumnRole.ignore
+          : ColumnRole.feature;
       return ColumnSchema(
         name: column.name,
         type: column.type,
@@ -224,5 +226,5 @@ class SchemaConfigNotifier extends StateNotifier<SchemaConfigState> {
 
 final schemaConfigProvider =
     StateNotifierProvider<SchemaConfigNotifier, SchemaConfigState>(
-  (ref) => SchemaConfigNotifier(),
-);
+      (ref) => SchemaConfigNotifier(),
+    );

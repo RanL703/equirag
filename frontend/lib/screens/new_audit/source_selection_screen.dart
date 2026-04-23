@@ -81,15 +81,10 @@ class SourceSelectionScreen extends ConsumerWidget {
     }
 
     try {
-      final parsed = parseCsvBytes(
-        fileName: file.name,
-        bytes: file.bytes!,
-      );
+      final parsed = parseCsvBytes(fileName: file.name, bytes: file.bytes!);
       ref.read(schemaConfigProvider.notifier).setParsedCsv(parsed);
     } on FormatException catch (error) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(error.message)),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(error.message)));
     }
   }
 }

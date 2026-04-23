@@ -48,7 +48,8 @@ class AuditConfigScreen extends ConsumerWidget {
                     return ChoiceChip(
                       label: Text('$option'),
                       selected: selected,
-                      onSelected: (_) => notifier.setCounterfactualCount(option),
+                      onSelected: (_) =>
+                          notifier.setCounterfactualCount(option),
                     );
                   }).toList(),
                 ),
@@ -61,8 +62,9 @@ class AuditConfigScreen extends ConsumerWidget {
                 const SizedBox(height: 12),
                 DropdownButtonFormField<RegulatoryContext>(
                   initialValue: state.regulatoryContext,
-                  decoration:
-                      const InputDecoration(labelText: 'Regulatory context'),
+                  decoration: const InputDecoration(
+                    labelText: 'Regulatory context',
+                  ),
                   items: RegulatoryContext.values.map((contextValue) {
                     return DropdownMenuItem<RegulatoryContext>(
                       value: contextValue,
@@ -97,12 +99,22 @@ class AuditConfigScreen extends ConsumerWidget {
                 FilledButton(
                   onPressed: () async {
                     await ref.read(auditProvider.notifier).startAudit(state);
-                    if (context.mounted) {
+                    final auditState = ref.read(auditProvider);
+                    if (context.mounted && auditState.currentAudit != null) {
                       context.go(kRouteAuditProgress);
                     }
                   },
                   child: const Text('Launch audit run'),
                 ),
+                if (ref.watch(auditProvider).errorMessage != null) ...<Widget>[
+                  const SizedBox(height: 12),
+                  Text(
+                    ref.watch(auditProvider).errorMessage!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

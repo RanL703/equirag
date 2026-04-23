@@ -12,7 +12,8 @@ class AuditProgressScreen extends ConsumerStatefulWidget {
   const AuditProgressScreen({super.key});
 
   @override
-  ConsumerState<AuditProgressScreen> createState() => _AuditProgressScreenState();
+  ConsumerState<AuditProgressScreen> createState() =>
+      _AuditProgressScreenState();
 }
 
 class _AuditProgressScreenState extends ConsumerState<AuditProgressScreen> {
@@ -22,9 +23,10 @@ class _AuditProgressScreenState extends ConsumerState<AuditProgressScreen> {
   void initState() {
     super.initState();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      ref.read(auditProvider.notifier).advanceProgress();
+      ref.read(auditProvider.notifier).pollCurrentAudit();
       final audit = ref.read(auditProvider).currentAudit;
-      if (audit?.status == AuditStatus.complete) {
+      if (audit?.status == AuditStatus.complete ||
+          audit?.status == AuditStatus.error) {
         _timer?.cancel();
       }
     });
@@ -41,7 +43,9 @@ class _AuditProgressScreenState extends ConsumerState<AuditProgressScreen> {
     final auditState = ref.watch(auditProvider);
     final audit = auditState.currentAudit;
     if (audit == null) {
-      return const Scaffold(body: Center(child: Text('No active audit found.')));
+      return const Scaffold(
+        body: Center(child: Text('No active audit found.')),
+      );
     }
 
     final activeIndex = switch (audit.status) {
@@ -69,8 +73,10 @@ class _AuditProgressScreenState extends ConsumerState<AuditProgressScreen> {
                 ),
                 const SizedBox(height: 16),
                 LinearProgressIndicator(
-                  value: (audit.progressCounterfactuals / audit.counterfactualCount)
-                      .clamp(0, 1),
+                  value:
+                      (audit.progressCounterfactuals /
+                              audit.counterfactualCount)
+                          .clamp(0, 1),
                   minHeight: 14,
                 ),
                 const SizedBox(height: 12),
@@ -78,6 +84,15 @@ class _AuditProgressScreenState extends ConsumerState<AuditProgressScreen> {
                   '${audit.progressCounterfactuals}/${audit.counterfactualCount} counterfactuals processed',
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
+                if (auditState.errorMessage != null) ...<Widget>[
+                  const SizedBox(height: 12),
+                  Text(
+                    auditState.errorMessage!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 28),
                 ProgressStepper(
                   activeIndex: activeIndex,
@@ -94,6 +109,11 @@ class _AuditProgressScreenState extends ConsumerState<AuditProgressScreen> {
                   FilledButton(
                     onPressed: () => context.go('/report/${audit.id}'),
                     child: const Text('Open report dashboard'),
+                  ),
+                if (audit.status == AuditStatus.error)
+                  OutlinedButton(
+                    onPressed: () => context.go('/home'),
+                    child: const Text('Return home'),
                   ),
               ],
             ),

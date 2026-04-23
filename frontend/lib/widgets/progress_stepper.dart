@@ -46,8 +46,8 @@ class ProgressStepper extends StatelessWidget {
                 child: Text(
                   labels[index],
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-                      ),
+                    fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                  ),
                 ),
               ),
             ],

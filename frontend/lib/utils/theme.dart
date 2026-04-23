@@ -53,16 +53,8 @@ class AppTheme {
           fontWeight: FontWeight.w700,
           color: ink,
         ),
-        bodyLarge: TextStyle(
-          fontSize: 16,
-          height: 1.55,
-          color: ink,
-        ),
-        bodyMedium: TextStyle(
-          fontSize: 14,
-          height: 1.45,
-          color: slate,
-        ),
+        bodyLarge: TextStyle(fontSize: 16, height: 1.55, color: ink),
+        bodyMedium: TextStyle(fontSize: 14, height: 1.45, color: slate),
       ),
       cardTheme: CardThemeData(
         color: Colors.white.withValues(alpha: 0.84),

@@ -53,8 +53,9 @@ class SchemaConfigScreen extends ConsumerWidget {
                 const SizedBox(height: 16),
                 FilledButton(
                   onPressed: () {
-                    final isValid =
-                        ref.read(schemaConfigProvider.notifier).validate();
+                    final isValid = ref
+                        .read(schemaConfigProvider.notifier)
+                        .validate();
                     if (isValid) {
                       context.go(kRouteAuditConfig);
                     }

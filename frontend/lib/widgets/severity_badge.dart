@@ -5,10 +5,7 @@ import '../utils/constants.dart';
 import '../utils/theme.dart';
 
 class SeverityBadge extends StatelessWidget {
-  const SeverityBadge({
-    super.key,
-    required this.severity,
-  });
+  const SeverityBadge({super.key, required this.severity});
 
   final BiasSeverity severity;
 

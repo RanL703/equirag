@@ -9,23 +9,44 @@ import '../widgets/intersectional_heatmap.dart';
 import '../widgets/report_card_renderer.dart';
 import '../widgets/severity_badge.dart';
 
-class ReportDashboardScreen extends ConsumerWidget {
-  const ReportDashboardScreen({
-    super.key,
-    required this.auditId,
-  });
+class ReportDashboardScreen extends ConsumerStatefulWidget {
+  const ReportDashboardScreen({super.key, required this.auditId});
 
   final String auditId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ReportDashboardScreen> createState() =>
+      _ReportDashboardScreenState();
+}
+
+class _ReportDashboardScreenState extends ConsumerState<ReportDashboardScreen> {
+  @override
+  void initState() {
+    super.initState();
+    Future<void>.microtask(
+      () => ref.read(auditProvider.notifier).loadAudit(widget.auditId),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final auditState = ref.watch(auditProvider);
     final audit = auditState.currentAudit;
     final results = auditState.results;
 
+    if (auditState.isLoading && results == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    if (auditState.errorMessage != null) {
+      return Scaffold(body: Center(child: Text(auditState.errorMessage!)));
+    }
+
     if (audit == null || results == null) {
       return const Scaffold(
-        body: Center(child: Text('Run an audit to unlock the report dashboard.')),
+        body: Center(
+          child: Text('Run an audit to unlock the report dashboard.'),
+        ),
       );
     }
 
@@ -34,7 +55,7 @@ class ReportDashboardScreen extends ConsumerWidget {
         title: const Text('Report dashboard'),
         actions: <Widget>[
           TextButton(
-            onPressed: () => context.go('/report/$auditId/remediate'),
+            onPressed: () => context.go('/report/${widget.auditId}/remediate'),
             child: const Text('Run remediation simulator'),
           ),
         ],
@@ -55,17 +76,19 @@ class ReportDashboardScreen extends ConsumerWidget {
                       runSpacing: 20,
                       children: <Widget>[
                         SizedBox(
-                          width: 420,
+                          width: 520,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
                               Text(
                                 audit.name,
-                                style: Theme.of(context).textTheme.displayMedium,
+                                style: Theme.of(
+                                  context,
+                                ).textTheme.displayMedium,
                               ),
                               const SizedBox(height: 12),
                               Text(
-                                '${results.totalCounterfactuals} counterfactuals • ${audit.protectedAttributes.length} protected attributes',
+                                '${results.totalCounterfactuals} counterfactuals • ${audit.protectedAttributes.length} protected attributes • ${results.totalViolations} violations',
                               ),
                             ],
                           ),
@@ -77,8 +100,9 @@ class ReportDashboardScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 24),
                 ...results.perAttributeMetrics.map((metric) {
-                  final severity =
-                      metric.violations.isEmpty ? BiasSeverity.none : metric.violations.first.severity;
+                  final severity = metric.violations.isEmpty
+                      ? BiasSeverity.none
+                      : metric.violations.first.severity;
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 16),
                     child: Wrap(
@@ -103,7 +127,8 @@ class ReportDashboardScreen extends ConsumerWidget {
                             value: metric.demographicParityDifference,
                             threshold: 0.1,
                             severity: severity,
-                            caption: 'Absolute approval-rate spread across groups.',
+                            caption:
+                                'Absolute approval-rate spread across groups.',
                           ),
                         ),
                       ],
@@ -119,7 +144,7 @@ class ReportDashboardScreen extends ConsumerWidget {
                 IntersectionalHeatmap(cells: results.intersectionalCells),
                 const SizedBox(height: 24),
                 Text(
-                  'Gemini report card',
+                  'Report card',
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
                 const SizedBox(height: 12),
