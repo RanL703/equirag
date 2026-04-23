@@ -1,22 +1,25 @@
-/// Application-wide constants
-class Constants {
-  // API Keys and endpoints
-  static const String geminiApiEndpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent';
-  
-  // Timeouts
-  static const Duration apiTimeout = Duration(seconds: 30);
-  static const Duration uploadTimeout = Duration(minutes: 5);
+import 'package:flutter/foundation.dart';
 
-  // File constraints
-  static const int maxFileSize = 100 * 1024 * 1024; // 100 MB
-  static const List<String> allowedFileTypes = ['csv', 'json', 'parquet', 'xlsx'];
+const String kApiBaseUrl = kDebugMode
+    ? 'http://localhost:8080'
+    : 'https://equirag-backend-xxxx-el.a.run.app';
 
-  // UI Constants
-  static const double defaultPadding = 16.0;
-  static const double defaultBorderRadius = 8.0;
+const String kRouteAuth = '/';
+const String kRouteHome = '/home';
+const String kRouteSourceSelection = '/new-audit/source';
+const String kRouteSchemaConfig = '/new-audit/schema';
+const String kRouteAuditConfig = '/new-audit/config';
+const String kRouteAuditProgress = '/new-audit/progress';
 
-  // Bias severity thresholds
-  static const double criticalSeverityThreshold = 0.8;
-  static const double highSeverityThreshold = 0.6;
-  static const double mediumSeverityThreshold = 0.4;
-}
+const List<int> kCounterfactualOptions = <int>[100, 500, 1000, 5000];
+const int kMinimumIntersectionalCellSize = 30;
+const double kDirViolationThreshold = 0.8;
+const double kDifferenceViolationThreshold = 0.1;
+
+const Map<String, String> kSeverityLabels = <String, String>{
+  'none': 'PASS',
+  'low': 'LOW',
+  'medium': 'MEDIUM',
+  'high': 'HIGH',
+  'critical': 'CRITICAL',
+};

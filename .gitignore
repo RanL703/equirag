@@ -44,6 +44,7 @@ migrate_working_dir/
 backend/.env
 backend/firebase-adminsdk.json
 backend/venv/
+backend/__pycache__/
 frontend/.env
 frontend/.dart_tool/
 frontend/build/
@@ -54,6 +55,7 @@ frontend/.pub-cache/
 # Tooling
 .venv/
 venv/
+__pycache__/
 node_modules/
 
 # Symbolication related
